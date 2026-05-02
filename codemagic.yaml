@@ -1,0 +1,36 @@
+workflows:
+  ios-adhoc:
+    name: iOS Ad Hoc Build
+    max_build_duration: 60
+    environment:
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.daedong.tourmap-tracker
+      vars:
+        XCODE_PROJECT: "TourmapTracker.xcodeproj"
+        XCODE_SCHEME: "TourmapTracker"
+        BUNDLE_ID: "com.daedong.tourmap-tracker"
+    scripts:
+      - name: Build IPA
+        script: |
+          xcode-project use-profiles
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -archivePath build/TourmapTracker.xcarchive \
+            archive
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/TourmapTracker.xcarchive \
+            -exportPath build/ \
+            -exportOptionsPlist ExportOptions.plist
+    artifacts:
+      - build/*.ipa
+    publishing:
+      email:
+        recipients:
+          - jungdolpapple@gmail.com
+        notify:
+          success: true
+          failure: true
